@@ -3,7 +3,7 @@ name: Check train seats
 on:
   schedule:
     - cron: "*/10 * * * *"
-    - cron: "5,35 * * * *"
+    - cron: "5 3,9,15,21 * * *"
   workflow_dispatch:
 
 jobs:
@@ -20,4 +20,4 @@ jobs:
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          ALWAYS_REPORT: ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '5,35 * * * *') && '1' || '0' }}
+          ALWAYS_REPORT: ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '5 3,9,15,21 * * *') && '1' || '0' }}
