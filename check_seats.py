@@ -35,10 +35,13 @@ SUBMIT_JS = """([f, t, d, c]) => {
 }"""
 
 
-def tg(text):
+def tg(text, silent=False):
     token = os.environ["TG_TOKEN"]
     chat = os.environ["TG_CHAT_ID"]
-    data = urllib.parse.urlencode({"chat_id": chat, "text": text}).encode()
+    params = {"chat_id": chat, "text": text}
+    if silent:
+        params["disable_notification"] = "true"
+    data = urllib.parse.urlencode(params).encode()
     urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=20)
 
 
@@ -84,7 +87,7 @@ def main():
     except Exception as e:  # blocked, timeout, site down
         print("ERROR:", e)
         if ALWAYS:
-            tg(f"Проверка не сработала: {e}")
+            tg(f"Проверка не сработала: {e}", silent=True)
         return 0
     hits = find_hits(rows)
     print("rows:", rows)
@@ -93,7 +96,7 @@ def main():
         tg("Есть места!\n" + "\n".join(hits) + f"\nДата {DATE}. Покупай: {BASE}")
     elif ALWAYS:
         summary = "\n".join(f"{r['train']}: " + ", ".join(f"{c} {n}" for c, n in zip(r['classes'], r['avail'])) for r in rows)
-        tg(f"Проверка работает. Нужных мест на {TRAIN} пока нет.\n" + (summary or "Поездов с местами не найдено."))
+        tg(f"Проверка работает. Нужных мест на {TRAIN} пока нет.\n" + (summary or "Поездов с местами не найдено."), silent=True)
     return 0
 
 
